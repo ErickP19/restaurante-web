@@ -1,31 +1,62 @@
-// Menú del restaurante
+// Menú real del restaurante
 const MENU = [
-    { id: 1, nombre: "Encebollado", precio: 4.00 },
-    { id: 2, nombre: "Pollo a la plancha", precio: 6.50 },
-    { id: 3, nombre: "Arroz con menestra", precio: 5.00 },
-    { id: 4, nombre: "Hamburguesa", precio: 5.50 },
-    { id: 5, nombre: "Jugo natural", precio: 1.50 },
-    { id: 6, nombre: "Café", precio: 1.20 }
+    // PLATOS FUERTES
+    { id: 1, nombre: "Seco de Pollo Normal", precio: 3.00, categoria: "Platos Fuertes" },
+    { id: 2, nombre: "Seco de Pollo Runa", precio: 3.50, categoria: "Platos Fuertes" },
+    { id: 3, nombre: "Seco de Carne", precio: 3.00, categoria: "Platos Fuertes" },
+    { id: 4, nombre: "Seco de Chivo", precio: 3.50, categoria: "Platos Fuertes" },
+    { id: 5, nombre: "Guata", precio: 3.00, categoria: "Platos Fuertes" },
+    { id: 6, nombre: "Broaster", precio: 3.00, categoria: "Platos Fuertes" },
+    { id: 7, nombre: "Costilla Asada", precio: 3.50, categoria: "Platos Fuertes" },
+    { id: 8, nombre: "Pollo con Champiñones", precio: 3.00, categoria: "Platos Fuertes" },
+    { id: 9, nombre: "Cuy", precio: 3.50, categoria: "Platos Fuertes" },
+    { id: 10, nombre: "Tallarín con Carne", precio: 3.00, categoria: "Platos Fuertes" },
+    
+    // BEBIDAS
+    { id: 11, nombre: "Jugo de Naranja", precio: 0.50, categoria: "Bebidas" },
+    { id: 12, nombre: "Jugo de Mora", precio: 0.50, categoria: "Bebidas" },
+    { id: 13, nombre: "Jugo de Tamarindo", precio: 0.50, categoria: "Bebidas" },
+    { id: 14, nombre: "Horchata", precio: 0.00, categoria: "Bebidas", gratis: true },
+    { id: 15, nombre: "Colas Personales", precio: 0.50, categoria: "Bebidas" },
+    { id: 16, nombre: "Cervezas", precio: 3.00, categoria: "Bebidas" }
 ];
 
 let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
 let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
 
-// Renderiza el menú
+// Renderiza el menú por categorías
 function renderMenu() {
     const container = document.getElementById("menu-container");
     container.innerHTML = "";
-    MENU.forEach(plato => {
-        const div = document.createElement("div");
-        div.className = "dish";
-        div.innerHTML = `
-            <div>
-                <h3>${plato.nombre}</h3>
-                <p class="price">$${plato.precio.toFixed(2)}</p>
-            </div>
-            <button class="btn-primary" onclick="agregarAlCarrito(${plato.id})">Agregar</button>
-        `;
-        container.appendChild(div);
+
+    const categorias = [...new Set(MENU.map(p => p.categoria))];
+
+    categorias.forEach(cat => {
+        const tituloCat = document.createElement("h3");
+        tituloCat.textContent = cat;
+        tituloCat.style.gridColumn = "1 / -1";
+        tituloCat.style.marginTop = "10px";
+        tituloCat.style.color = "#8e44ad";
+        tituloCat.style.fontSize = "1.2rem";
+        container.appendChild(tituloCat);
+
+        MENU.filter(p => p.categoria === cat).forEach(plato => {
+            const div = document.createElement("div");
+            div.className = "dish";
+            
+            const precioTexto = plato.gratis ? "GRATIS" : `$${plato.precio.toFixed(2)}`;
+            const badge = plato.gratis ? `<span class="badge-gratis">Cortesía</span>` : "";
+
+            div.innerHTML = `
+                <div>
+                    <h3>${plato.nombre}</h3>
+                    ${badge}
+                    <p class="price">${precioTexto}</p>
+                </div>
+                <button class="btn-primary" onclick="agregarAlCarrito(${plato.id})">Agregar</button>
+            `;
+            container.appendChild(div);
+        });
     });
 }
 
@@ -50,7 +81,6 @@ function quitarDelCarrito(id) {
     renderCarrito();
 }
 
-// Guarda carrito en localStorage
 function guardarCarrito() {
     localStorage.setItem("carrito", JSON.stringify(carrito));
 }
@@ -76,7 +106,7 @@ function renderCarrito() {
     totalSpan.textContent = `$${total.toFixed(2)}`;
 }
 
-// Vacía el carrito
+// Vaciar carrito
 document.getElementById("btn-clear-cart").addEventListener("click", () => {
     if (carrito.length === 0) return;
     if (confirm("¿Vaciar el carrito?")) {
@@ -86,7 +116,7 @@ document.getElementById("btn-clear-cart").addEventListener("click", () => {
     }
 });
 
-// Confirma pedido
+// Confirmar pedido
 document.getElementById("btn-checkout").addEventListener("click", () => {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");

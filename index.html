@@ -3,29 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Restaurante - Sistema de Pedidos</title>
+    <title>Restaurante El Buen Sabor - Pedidos</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>🍽️ Mi Restaurante</h1>
-        <p>Haz tu pedido en línea</p>
+    <header class="hero">
+        <div class="hero-content">
+            <h1>🍽️ Restaurante El Buen Sabor</h1>
+            <p>Comida casera y tradicional, preparada al momento</p>
+        </div>
     </header>
 
-    <main>
+    <main class="contenedor">
         <!-- MENÚ -->
         <section class="menu-section">
-            <h2>Menú</h2>
+            <h2>📖 Nuestro Menú</h2>
             <div id="menu-container" class="menu-grid"></div>
         </section>
 
         <!-- CARRITO -->
         <aside class="cart-section">
-            <h2>🛒 Carrito</h2>
-            <ul id="cart-list"></ul>
+            <h2>🛒 Tu Pedido</h2>
+            <ul id="cart-list" class="cart-list"></ul>
             <div class="cart-total">
-                Total: <span id="cart-total">$0.00</span>
+                <span>Total:</span>
+                <span id="cart-total">$0.00</span>
             </div>
             <button id="btn-clear-cart" class="btn-secondary">Vaciar carrito</button>
             <button id="btn-checkout" class="btn-primary">Confirmar pedido</button>
