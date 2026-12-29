@@ -3,15 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agachaditos del Sabor - Pedidos</title>
+    <title>Los Agachaditos del Sabor - Pedidos</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header class="hero">
         <div class="hero-content">
-            <h1>🍽️ Agachaditos del Sabor</h1>
-            <p>Comida casera y tradicional, preparada al momento</p>
+            <img src="logo.png" alt="Logo Los Agachaditos del Sabor" class="logo">
+            <h1>Los Agachaditos del Sabor</h1>
+            <p>Street Food - Comida casera al momento</p>
+            <p class="contacto">📞 0988361212 - 0999964328</p>
         </div>
     </header>
 
@@ -26,6 +28,13 @@
         <aside class="cart-section">
             <h2>🛒 Tu Pedido</h2>
             <ul id="cart-list" class="cart-list"></ul>
+            
+            <!-- CAJA DE NOTAS / COMENTARIOS -->
+            <div class="notes-box">
+                <label for="order-notes">📝 Notas para la cocina (opcional):</label>
+                <textarea id="order-notes" rows="2" placeholder="Ej: sin arroz, presa de ala, sin cebolla..."></textarea>
+            </div>
+
             <div class="cart-total">
                 <span>Total:</span>
                 <span id="cart-total">$0.00</span>
@@ -37,9 +46,11 @@
 
     <!-- HISTORIAL -->
     <section class="history-section">
-        <h2>📋 Pedidos realizados</h2>
+        <div class="history-header">
+            <h2>📋 Pedidos realizados</h2>
+            <button id="btn-clear-history" class="btn-danger-small">🗑️ Borrar todos</button>
+        </div>
         <div id="history-container"></div>
-        <button id="btn-clear-history" class="btn-danger">🗑️ Borrar todos los pedidos</button>
     </section>
 
     <script src="app.js"></script>

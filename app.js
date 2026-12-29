@@ -1,4 +1,3 @@
-// Menú real del restaurante
 const MENU = [
     // PLATOS FUERTES
     { id: 1, nombre: "Seco de Pollo Normal", precio: 3.00, categoria: "Platos Fuertes" },
@@ -21,11 +20,9 @@ const MENU = [
     { id: 16, nombre: "Cervezas", precio: 3.00, categoria: "Bebidas" }
 ];
 
-// Usamos una nueva clave en localStorage para ignorar los pedidos viejos que tenías antes
 let carrito = JSON.parse(localStorage.getItem("carrito_agachaditos")) || [];
 let pedidos = JSON.parse(localStorage.getItem("pedidos_agachaditos")) || [];
 
-// Renderiza el menú por categorías
 function renderMenu() {
     const container = document.getElementById("menu-container");
     container.innerHTML = "";
@@ -61,7 +58,6 @@ function renderMenu() {
     });
 }
 
-// Agrega un plato al carrito
 function agregarAlCarrito(id) {
     const plato = MENU.find(p => p.id === id);
     const existente = carrito.find(item => item.id === id);
@@ -75,7 +71,6 @@ function agregarAlCarrito(id) {
     renderCarrito();
 }
 
-// Quita un plato del carrito
 function quitarDelCarrito(id) {
     carrito = carrito.filter(item => item.id !== id);
     guardarCarrito();
@@ -86,7 +81,6 @@ function guardarCarrito() {
     localStorage.setItem("carrito_agachaditos", JSON.stringify(carrito));
 }
 
-// Renderiza carrito y total
 function renderCarrito() {
     const list = document.getElementById("cart-list");
     const totalSpan = document.getElementById("cart-total");
@@ -107,7 +101,6 @@ function renderCarrito() {
     totalSpan.textContent = `$${total.toFixed(2)}`;
 }
 
-// Vaciar carrito
 document.getElementById("btn-clear-cart").addEventListener("click", () => {
     if (carrito.length === 0) return;
     if (confirm("¿Vaciar el carrito?")) {
@@ -117,31 +110,35 @@ document.getElementById("btn-clear-cart").addEventListener("click", () => {
     }
 });
 
-// Confirmar pedido
+// Confirmar pedido (incluye notas)
 document.getElementById("btn-checkout").addEventListener("click", () => {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");
         return;
     }
 
+    const notasInput = document.getElementById("order-notes").value.trim();
     const total = carrito.reduce((sum, i) => sum + i.precio * i.cantidad, 0);
+    
     const nuevoPedido = {
         fecha: new Date().toLocaleString(),
         items: [...carrito],
+        notas: notasInput,
         total
     };
 
     pedidos.unshift(nuevoPedido);
     localStorage.setItem("pedidos_agachaditos", JSON.stringify(pedidos));
 
+    // Limpiar carrito y notas
     carrito = [];
+    document.getElementById("order-notes").value = "";
     guardarCarrito();
     renderCarrito();
     renderHistorial();
     alert("Pedido confirmado ✅");
 });
 
-// Renderiza historial
 function renderHistorial() {
     const container = document.getElementById("history-container");
     container.innerHTML = "";
@@ -158,9 +155,14 @@ function renderHistorial() {
             .map(i => `${i.cantidad}x ${i.nombre}`)
             .join(", ");
 
+        const notasHtml = pedido.notas 
+            ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>` 
+            : "";
+
         div.innerHTML = `
             <strong>Pedido #${pedidos.length - index}</strong> - <small>${pedido.fecha}</small>
             <p>${detalle}</p>
+            ${notasHtml}
             <strong>Total: $${pedido.total.toFixed(2)}</strong>
         `;
         container.appendChild(div);
@@ -169,7 +171,10 @@ function renderHistorial() {
 
 // Borrar historial completo
 document.getElementById("btn-clear-history").addEventListener("click", () => {
-    if (pedidos.length === 0) return;
+    if (pedidos.length === 0) {
+        alert("No hay pedidos para borrar.");
+        return;
+    }
     if (confirm("¿Seguro que quieres borrar TODOS los pedidos realizados?")) {
         pedidos = [];
         localStorage.removeItem("pedidos_agachaditos");
