@@ -2,17 +2,27 @@
 const firebaseConfig = {
     apiKey: "AIzaSyCVbunpzY1EheHb26FQ5eBuk4t7IsWEhk",
     authDomain: "agachaditos-sabor.firebaseapp.com",
-    databaseURL: "https://agachaditos-sabor-default-rtdb.firebaseio.com/", // <-- VERIFICA ESTA URL EN TU CONSOLA
+    databaseURL: "https://agachaditos-sabor-default-rtdb.firebaseio.com",
     projectId: "agachaditos-sabor",
     storageBucket: "agachaditos-sabor.firebasestorage.app",
     messagingSenderId: "155483638056",
     appId: "1:155483638056:web:397437eb4f28941541681d"
 };
 
-// Inicializar Firebase (usando la versión compat que cargamos en index.html)
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-const pedidosRef = db.ref("pedidos");
+let db = null;
+let pedidosRef = null;
+
+try {
+    if (typeof firebase !== "undefined") {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+        pedidosRef = db.ref("pedidos");
+    } else {
+        console.warn("Firebase no cargó. Revisa los scripts en index.html");
+    }
+} catch (e) {
+    console.error("Error iniciando Firebase:", e);
+}
 
 // 2. MENÚ REAL DEL RESTAURANTE
 const MENU = [
@@ -37,11 +47,10 @@ const MENU = [
     { id: 16, nombre: "Cervezas", precio: 3.00, categoria: "Bebidas" }
 ];
 
-// Variables locales
 let carrito = JSON.parse(localStorage.getItem("carrito_agachaditos")) || [];
 let pedidos = [];
 
-// 3. RENDERIZAR MENÚ
+// 3. RENDERIZAR MENÚ (SIEMPRE PRIMERO)
 function renderMenu() {
     const container = document.getElementById("menu-container");
     container.innerHTML = "";
@@ -130,7 +139,7 @@ document.getElementById("btn-clear-cart").addEventListener("click", () => {
     }
 });
 
-// 5. CONFIRMAR PEDIDO Y ENVIAR A FIREBASE
+// 5. CONFIRMAR PEDIDO
 document.getElementById("btn-checkout").addEventListener("click", () => {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");
@@ -156,10 +165,13 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
         total
     };
 
-    // Enviar a Firebase
+    if (!pedidosRef) {
+        alert("Firebase no está conectado. Revisa la consola (F12).");
+        return;
+    }
+
     pedidosRef.push(nuevoPedido)
         .then(() => {
-            // Limpiar formulario
             carrito = [];
             document.getElementById("order-notes").value = "";
             if (mesaSelect) mesaSelect.value = "";
@@ -170,21 +182,20 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
         })
         .catch((error) => {
             console.error("Error al enviar pedido:", error);
-            alert("Hubo un error al enviar el pedido. Revisa tu conexión.");
+            alert("Error al enviar a Firebase: " + error.message);
         });
 });
 
-// 6. ESCUCHAR PEDIDOS EN TIEMPO REAL DESDE FIREBASE
-pedidosRef.on("value", (snapshot) => {
-    const data = snapshot.val();
-    if (data) {
-        // Convertir objeto de Firebase a arreglo y ordenar del más reciente al más antiguo
-        pedidos = Object.values(data).reverse();
-    } else {
-        pedidos = [];
-    }
+// 6. ESCUCHAR PEDIDOS EN TIEMPO REAL
+if (pedidosRef) {
+    pedidosRef.on("value", (snapshot) => {
+        const data = snapshot.val();
+        pedidos = data ? Object.values(data).reverse() : [];
+        renderHistorial();
+    });
+} else {
     renderHistorial();
-});
+}
 
 document.getElementById("filter-mesa").addEventListener("change", () => {
     renderHistorial();
@@ -235,19 +246,23 @@ function renderHistorial() {
     });
 }
 
-// 7. BORRAR HISTORIAL EN FIREBASE
+// 7. BORRAR HISTORIAL
 document.getElementById("btn-clear-history").addEventListener("click", () => {
     if (pedidos.length === 0) {
         alert("No hay pedidos para borrar.");
         return;
     }
     if (confirm("¿Seguro que quieres borrar TODOS los pedidos realizados?")) {
+        if (!pedidosRef) {
+            alert("Firebase no está conectado.");
+            return;
+        }
         pedidosRef.remove()
             .then(() => alert("Historial borrado en todos los dispositivos 🗑️"))
-            .catch((error) => alert("Error al borrar el historial."));
+            .catch(() => alert("Error al borrar el historial."));
     }
 });
 
-// 8. INICIALIZAR
+// 8. INICIALIZAR SIEMPRE MENÚ Y CARRITO
 renderMenu();
 renderCarrito();

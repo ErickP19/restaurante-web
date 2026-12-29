@@ -148,25 +148,13 @@ button {
     margin-bottom: 8px;
 }
 
-.mesa-buttons {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 6px;
-}
-
-.mesa-btn {
-    background: #ecf0f1;
-    color: #2c3e50;
-    padding: 8px 0;
-    font-size: 0.95rem;
-    border-radius: 6px;
-}
-
-.mesa-btn:hover { background: #d0d7de; }
-
-.mesa-btn.active {
-    background: #c0392b;
-    color: white;
+#mesa-seleccionada {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    background: white;
 }
 
 /* CAJA DE NOTAS */
