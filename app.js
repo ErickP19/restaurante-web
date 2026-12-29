@@ -1,3 +1,4 @@
+// 1. CONFIGURACIÓN DE FIREBASE
 const firebaseConfig = {
     apiKey: "AIzaSyCVbunpzY1EheHb26FQ5eBuk4t7IsWEhk",
     authDomain: "agachaditos-sabor.firebaseapp.com",
@@ -21,6 +22,7 @@ try {
     console.error("Error Firebase:", e);
 }
 
+// 2. MENÚ REAL
 const MENU = [
     { id: 1, nombre: "Seco de Pollo Normal", precio: 3.00, categoria: "Platos Fuertes" },
     { id: 2, nombre: "Seco de Pollo Runa", precio: 3.50, categoria: "Platos Fuertes" },
@@ -167,7 +169,8 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
         items: [...carrito],
         notas: notasInput,
         total,
-        estado: "pendiente" // <-- Nuevo campo para la cocina
+        estado: "pendiente",
+        pagado: false
     };
 
     if (!pedidosRef) {
@@ -195,7 +198,6 @@ if (pedidosRef) {
     pedidosRef.on("value", (snapshot) => {
         const data = snapshot.val();
         if (data) {
-            // Guardamos también la clave de Firebase para poder actualizar el estado
             pedidos = Object.entries(data)
                 .map(([key, value]) => ({ idFirebase: key, ...value }))
                 .reverse();
@@ -236,10 +238,33 @@ function renderHistorial() {
     pedidosFiltrados.forEach((pedido, index) => {
         const div = document.createElement("div");
         div.className = "order-item";
+
+        const esPagado = pedido.pagado === true;
+        if (esPagado) div.classList.add("pagado");
+
         const detalle = pedido.items.map(i => `${i.cantidad}x ${i.nombre}`).join(", ");
-        const notasHtml = pedido.notas ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>` : "";
-        const mesaHtml = pedido.mesa ? `<span class="mesa-badge">Mesa ${pedido.mesa}</span>` : "";
-        const estadoHtml = pedido.estado === "listo" ? `<span class="mesa-badge" style="background:#27ae60;">✅ Listo</span>` : `<span class="mesa-badge" style="background:#e67e22;">⏳ Pendiente</span>`;
+        const notasHtml = pedido.notas
+            ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>`
+            : "";
+
+        const mesaHtml = pedido.mesa
+            ? `<span class="mesa-badge">Mesa ${pedido.mesa}</span>`
+            : "";
+
+        let estadoHtml = "";
+        if (pedido.estado === "listo") {
+            estadoHtml = `<span class="mesa-badge" style="background:#27ae60;">✅ Listo</span>`;
+        } else {
+            estadoHtml = `<span class="mesa-badge" style="background:#e67e22;">⏳ En preparación</span>`;
+        }
+
+        if (esPagado) {
+            estadoHtml += ` <span class="badge-pagado">💵 PAGADO</span>`;
+        }
+
+        const botonPagarHtml = !esPagado
+            ? `<button class="btn-pagar" onclick="marcarComoPagado('${pedido.idFirebase}')">💵 Marcar como Pagado</button>`
+            : `<span class="badge-pagado">✔️ Cobrado</span>`;
 
         div.innerHTML = `
             <strong>Pedido #${pedidosFiltrados.length - index}</strong> - <small>${pedido.fecha}</small>
@@ -247,6 +272,7 @@ function renderHistorial() {
             <p>${detalle}</p>
             ${notasHtml}
             <strong>Total: $${pedido.total.toFixed(2)}</strong>
+            ${botonPagarHtml}
         `;
         container.appendChild(div);
     });
@@ -291,11 +317,20 @@ function renderCocina() {
     });
 }
 
-// ================= MARCAR PEDIDO COMO LISTO =================
+// ================= MARCAR COMO LISTO =================
 function marcarComoListo(idFirebase) {
     if (!pedidosRef) return;
     pedidosRef.child(idFirebase).update({ estado: "listo" })
         .catch(err => alert("Error al actualizar estado"));
+}
+
+// ================= MARCAR COMO PAGADO =================
+function marcarComoPagado(idFirebase) {
+    if (!pedidosRef) return;
+    if (confirm("¿Confirmar que este pedido ya fue pagado?")) {
+        pedidosRef.child(idFirebase).update({ pagado: true })
+            .catch(err => alert("Error al marcar como pagado"));
+    }
 }
 
 // ================= BORRAR HISTORIAL =================
