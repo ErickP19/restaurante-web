@@ -22,6 +22,7 @@ const MENU = [
 
 let carrito = JSON.parse(localStorage.getItem("carrito_agachaditos")) || [];
 let pedidos = JSON.parse(localStorage.getItem("pedidos_agachaditos")) || [];
+let mesaSeleccionada = "";
 
 function renderMenu() {
     const container = document.getElementById("menu-container");
@@ -101,6 +102,16 @@ function renderCarrito() {
     totalSpan.textContent = `$${total.toFixed(2)}`;
 }
 
+// Selección de mesa
+document.querySelectorAll(".mesa-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".mesa-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        mesaSeleccionada = btn.dataset.mesa;
+        document.getElementById("mesa-seleccionada").value = mesaSeleccionada;
+    });
+});
+
 document.getElementById("btn-clear-cart").addEventListener("click", () => {
     if (carrito.length === 0) return;
     if (confirm("¿Vaciar el carrito?")) {
@@ -110,40 +121,53 @@ document.getElementById("btn-clear-cart").addEventListener("click", () => {
     }
 });
 
-// Confirmar pedido (incluye notas)
-// Confirmar pedido (incluye notas)
+// Confirmar pedido (incluye mesa y notas)
 document.getElementById("btn-checkout").addEventListener("click", () => {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");
         return;
     }
 
-    // Leer la nota correctamente
-    const notasInput = document.getElementById("order-notes").value.trim();
+    if (!mesaSeleccionada) {
+        alert("Por favor selecciona una mesa (1 a 6).");
+        return;
+    }
 
+    const notasInput = document.getElementById("order-notes").value.trim();
     const total = carrito.reduce((sum, i) => sum + i.precio * i.cantidad, 0);
     
     const nuevoPedido = {
         fecha: new Date().toLocaleString(),
+        mesa: mesaSeleccionada,
         items: [...carrito],
-        notas: notasInput, // <-- aquí se guarda la nota
+        notas: notasInput,
         total
     };
 
     pedidos.unshift(nuevoPedido);
     localStorage.setItem("pedidos_agachaditos", JSON.stringify(pedidos));
 
-    // Limpiar carrito y notas
+    // Limpiar carrito, notas y mesa
     carrito = [];
     document.getElementById("order-notes").value = "";
+    mesaSeleccionada = "";
+    document.querySelectorAll(".mesa-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("mesa-seleccionada").value = "";
+
     guardarCarrito();
     renderCarrito();
     renderHistorial();
-    alert("Pedido confirmado ✅");
+    alert(`Pedido para Mesa ${nuevoPedido.mesa} confirmado ✅`);
+});
+
+// Filtrar historial por mesa
+document.getElementById("filter-mesa").addEventListener("change", () => {
+    renderHistorial();
 });
 
 function renderHistorial() {
     const container = document.getElementById("history-container");
+    const filtro = document.getElementById("filter-mesa").value;
     container.innerHTML = "";
 
     if (pedidos.length === 0) {
@@ -151,46 +175,16 @@ function renderHistorial() {
         return;
     }
 
-    pedidos.forEach((pedido, index) => {
-        const div = document.createElement("div");
-        div.className = "order-item";
-        const detalle = pedido.items
-            .map(i => `${i.cantidad}x ${i.nombre}`)
-            .join(", ");
+    const pedidosFiltrados = filtro === "todas"
+        ? pedidos
+        : pedidos.filter(p => String(p.mesa) === filtro);
 
-        // Si existe la nota, mostrarla
-        const notasHtml = pedido.notas 
-            ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>` 
-            : "";
-
-        div.innerHTML = `
-            <strong>Pedido #${pedidos.length - index}</strong> - <small>${pedido.fecha}</small>
-            <p>${detalle}</p>
-            ${notasHtml}
-            <strong>Total: $${pedido.total.toFixed(2)}</strong>
-        `;
-        container.appendChild(div);
-    });
-
-    // Limpiar carrito y notas
-    carrito = [];
-    document.getElementById("order-notes").value = "";
-    guardarCarrito();
-    renderCarrito();
-    renderHistorial();
-    alert("Pedido confirmado ✅");
-};
-
-function renderHistorial() {
-    const container = document.getElementById("history-container");
-    container.innerHTML = "";
-
-    if (pedidos.length === 0) {
-        container.innerHTML = "<p>No hay pedidos aún.</p>";
+    if (pedidosFiltrados.length === 0) {
+        container.innerHTML = `<p>No hay pedidos para la Mesa ${filtro}.</p>`;
         return;
     }
 
-    pedidos.forEach((pedido, index) => {
+    pedidosFiltrados.forEach((pedido, index) => {
         const div = document.createElement("div");
         div.className = "order-item";
         const detalle = pedido.items
@@ -201,8 +195,13 @@ function renderHistorial() {
             ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>` 
             : "";
 
+        const mesaHtml = pedido.mesa 
+            ? `<span class="mesa-badge">Mesa ${pedido.mesa}</span>` 
+            : "";
+
         div.innerHTML = `
-            <strong>Pedido #${pedidos.length - index}</strong> - <small>${pedido.fecha}</small>
+            <strong>Pedido #${pedidosFiltrados.length - index}</strong> - <small>${pedido.fecha}</small>
+            ${mesaHtml}
             <p>${detalle}</p>
             ${notasHtml}
             <strong>Total: $${pedido.total.toFixed(2)}</strong>

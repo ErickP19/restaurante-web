@@ -27,6 +27,21 @@
         <!-- CARRITO -->
         <aside class="cart-section">
             <h2>🛒 Tu Pedido</h2>
+            
+            <!-- SELECTOR DE MESA -->
+            <div class="mesa-box">
+                <label>🍽️ ¿Para qué mesa es?</label>
+                <div class="mesa-buttons" id="mesa-buttons">
+                    <button type="button" class="mesa-btn" data-mesa="1">1</button>
+                    <button type="button" class="mesa-btn" data-mesa="2">2</button>
+                    <button type="button" class="mesa-btn" data-mesa="3">3</button>
+                    <button type="button" class="mesa-btn" data-mesa="4">4</button>
+                    <button type="button" class="mesa-btn" data-mesa="5">5</button>
+                    <button type="button" class="mesa-btn" data-mesa="6">6</button>
+                </div>
+                <input type="hidden" id="mesa-seleccionada" value="">
+            </div>
+
             <ul id="cart-list" class="cart-list"></ul>
             
             <!-- CAJA DE NOTAS / COMENTARIOS -->
@@ -50,6 +65,21 @@
             <h2>📋 Pedidos realizados</h2>
             <button id="btn-clear-history" class="btn-danger-small">🗑️ Borrar todos</button>
         </div>
+
+        <!-- FILTRO POR MESA -->
+        <div class="filter-box">
+            <label for="filter-mesa">Filtrar por mesa:</label>
+            <select id="filter-mesa">
+                <option value="todas">Todas las mesas</option>
+                <option value="1">Mesa 1</option>
+                <option value="2">Mesa 2</option>
+                <option value="3">Mesa 3</option>
+                <option value="4">Mesa 4</option>
+                <option value="5">Mesa 5</option>
+                <option value="6">Mesa 6</option>
+            </select>
+        </div>
+
         <div id="history-container"></div>
     </section>
 

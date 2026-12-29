@@ -21,11 +21,17 @@ body {
 }
 
 .logo {
-    width: 400px;
+    width: 140px;
     height: auto;
+    background: white;
+    border-radius: 50%;
     padding: 8px;
     margin-bottom: 12px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 600px) {
+    .logo { width: 110px; }
 }
 
 .hero h1 { font-size: 2rem; margin-bottom: 6px; }
@@ -127,6 +133,42 @@ button {
 
 .btn-secondary:hover { background: #bdc3c7; }
 
+/* SELECTOR DE MESA */
+.mesa-box {
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #ddd;
+}
+
+.mesa-box label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 8px;
+}
+
+.mesa-buttons {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+}
+
+.mesa-btn {
+    background: #ecf0f1;
+    color: #2c3e50;
+    padding: 8px 0;
+    font-size: 0.95rem;
+    border-radius: 6px;
+}
+
+.mesa-btn:hover { background: #d0d7de; }
+
+.mesa-btn.active {
+    background: #c0392b;
+    color: white;
+}
+
 /* CAJA DE NOTAS */
 .notes-box {
     margin-top: 12px;
@@ -227,6 +269,28 @@ button {
 
 .btn-danger-small:hover { background: #c0392b; }
 
+/* FILTRO POR MESA */
+.filter-box {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.filter-box label {
+    font-weight: 600;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.filter-box select {
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 0.9rem;
+    background: white;
+}
+
 .order-item {
     background: #f9fbfd;
     border-left: 5px solid #e67e22;
@@ -238,6 +302,17 @@ button {
 .order-item strong { color: #c0392b; }
 .order-item small { color: #95a5a6; display: block; margin-bottom: 5px; }
 .order-item p { margin: 5px 0; color: #555; }
+
+.mesa-badge {
+    display: inline-block;
+    background: #2980b9;
+    color: white;
+    font-size: 0.8rem;
+    font-weight: bold;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 6px;
+}
 
 .order-notes {
     background: #fff8e1;
