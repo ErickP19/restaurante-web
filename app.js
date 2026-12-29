@@ -111,19 +111,22 @@ document.getElementById("btn-clear-cart").addEventListener("click", () => {
 });
 
 // Confirmar pedido (incluye notas)
+// Confirmar pedido (incluye notas)
 document.getElementById("btn-checkout").addEventListener("click", () => {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");
         return;
     }
 
+    // Leer la nota correctamente
     const notasInput = document.getElementById("order-notes").value.trim();
+
     const total = carrito.reduce((sum, i) => sum + i.precio * i.cantidad, 0);
     
     const nuevoPedido = {
         fecha: new Date().toLocaleString(),
         items: [...carrito],
-        notas: notasInput,
+        notas: notasInput, // <-- aquí se guarda la nota
         total
     };
 
@@ -138,6 +141,45 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
     renderHistorial();
     alert("Pedido confirmado ✅");
 });
+
+function renderHistorial() {
+    const container = document.getElementById("history-container");
+    container.innerHTML = "";
+
+    if (pedidos.length === 0) {
+        container.innerHTML = "<p>No hay pedidos aún.</p>";
+        return;
+    }
+
+    pedidos.forEach((pedido, index) => {
+        const div = document.createElement("div");
+        div.className = "order-item";
+        const detalle = pedido.items
+            .map(i => `${i.cantidad}x ${i.nombre}`)
+            .join(", ");
+
+        // Si existe la nota, mostrarla
+        const notasHtml = pedido.notas 
+            ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>` 
+            : "";
+
+        div.innerHTML = `
+            <strong>Pedido #${pedidos.length - index}</strong> - <small>${pedido.fecha}</small>
+            <p>${detalle}</p>
+            ${notasHtml}
+            <strong>Total: $${pedido.total.toFixed(2)}</strong>
+        `;
+        container.appendChild(div);
+    });
+
+    // Limpiar carrito y notas
+    carrito = [];
+    document.getElementById("order-notes").value = "";
+    guardarCarrito();
+    renderCarrito();
+    renderHistorial();
+    alert("Pedido confirmado ✅");
+};
 
 function renderHistorial() {
     const container = document.getElementById("history-container");
