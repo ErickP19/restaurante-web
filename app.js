@@ -21,8 +21,9 @@ const MENU = [
     { id: 16, nombre: "Cervezas", precio: 3.00, categoria: "Bebidas" }
 ];
 
-let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
-let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+// Usamos una nueva clave en localStorage para ignorar los pedidos viejos que tenías antes
+let carrito = JSON.parse(localStorage.getItem("carrito_agachaditos")) || [];
+let pedidos = JSON.parse(localStorage.getItem("pedidos_agachaditos")) || [];
 
 // Renderiza el menú por categorías
 function renderMenu() {
@@ -82,7 +83,7 @@ function quitarDelCarrito(id) {
 }
 
 function guardarCarrito() {
-    localStorage.setItem("carrito", JSON.stringify(carrito));
+    localStorage.setItem("carrito_agachaditos", JSON.stringify(carrito));
 }
 
 // Renderiza carrito y total
@@ -131,7 +132,7 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
     };
 
     pedidos.unshift(nuevoPedido);
-    localStorage.setItem("pedidos", JSON.stringify(pedidos));
+    localStorage.setItem("pedidos_agachaditos", JSON.stringify(pedidos));
 
     carrito = [];
     guardarCarrito();
@@ -165,6 +166,16 @@ function renderHistorial() {
         container.appendChild(div);
     });
 }
+
+// Borrar historial completo
+document.getElementById("btn-clear-history").addEventListener("click", () => {
+    if (pedidos.length === 0) return;
+    if (confirm("¿Seguro que quieres borrar TODOS los pedidos realizados?")) {
+        pedidos = [];
+        localStorage.removeItem("pedidos_agachaditos");
+        renderHistorial();
+    }
+});
 
 // Inicializar
 renderMenu();

@@ -180,3 +180,14 @@ button {
 .order-item strong { color: #c0392b; }
 .order-item small { color: #95a5a6; display: block; margin-bottom: 5px; }
 .order-item p { margin: 5px 0; color: #555; }
+/* BOTÓN PELIGRO (BORRAR HISTORIAL) */
+.btn-danger {
+    background: #e74c3c;
+    color: white;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.btn-danger:hover {
+    background: #c0392b;
+}
