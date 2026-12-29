@@ -1,3 +1,20 @@
+// 1. CONFIGURACIÓN DE FIREBASE
+const firebaseConfig = {
+    apiKey: "AIzaSyCVbunpzY1EheHb26FQ5eBuk4t7IsWEhk",
+    authDomain: "agachaditos-sabor.firebaseapp.com",
+    databaseURL: "https://agachaditos-sabor-default-rtdb.firebaseio.com/", // <-- VERIFICA ESTA URL EN TU CONSOLA
+    projectId: "agachaditos-sabor",
+    storageBucket: "agachaditos-sabor.firebasestorage.app",
+    messagingSenderId: "155483638056",
+    appId: "1:155483638056:web:397437eb4f28941541681d"
+};
+
+// Inicializar Firebase (usando la versión compat que cargamos en index.html)
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const pedidosRef = db.ref("pedidos");
+
+// 2. MENÚ REAL DEL RESTAURANTE
 const MENU = [
     // PLATOS FUERTES
     { id: 1, nombre: "Seco de Pollo Normal", precio: 3.00, categoria: "Platos Fuertes" },
@@ -20,10 +37,11 @@ const MENU = [
     { id: 16, nombre: "Cervezas", precio: 3.00, categoria: "Bebidas" }
 ];
 
+// Variables locales
 let carrito = JSON.parse(localStorage.getItem("carrito_agachaditos")) || [];
-let pedidos = JSON.parse(localStorage.getItem("pedidos_agachaditos")) || [];
-let mesaSeleccionada = "";
+let pedidos = [];
 
+// 3. RENDERIZAR MENÚ
 function renderMenu() {
     const container = document.getElementById("menu-container");
     container.innerHTML = "";
@@ -59,6 +77,7 @@ function renderMenu() {
     });
 }
 
+// 4. CARRITO
 function agregarAlCarrito(id) {
     const plato = MENU.find(p => p.id === id);
     const existente = carrito.find(item => item.id === id);
@@ -102,16 +121,6 @@ function renderCarrito() {
     totalSpan.textContent = `$${total.toFixed(2)}`;
 }
 
-// Selección de mesa
-document.querySelectorAll(".mesa-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-        document.querySelectorAll(".mesa-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        mesaSeleccionada = btn.dataset.mesa;
-        document.getElementById("mesa-seleccionada").value = mesaSeleccionada;
-    });
-});
-
 document.getElementById("btn-clear-cart").addEventListener("click", () => {
     if (carrito.length === 0) return;
     if (confirm("¿Vaciar el carrito?")) {
@@ -121,12 +130,15 @@ document.getElementById("btn-clear-cart").addEventListener("click", () => {
     }
 });
 
-// Confirmar pedido (incluye mesa y notas)
+// 5. CONFIRMAR PEDIDO Y ENVIAR A FIREBASE
 document.getElementById("btn-checkout").addEventListener("click", () => {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");
         return;
     }
+
+    const mesaSelect = document.getElementById("mesa-seleccionada");
+    const mesaSeleccionada = mesaSelect ? mesaSelect.value : "";
 
     if (!mesaSeleccionada) {
         alert("Por favor selecciona una mesa (1 a 6).");
@@ -144,23 +156,36 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
         total
     };
 
-    pedidos.unshift(nuevoPedido);
-    localStorage.setItem("pedidos_agachaditos", JSON.stringify(pedidos));
-
-    // Limpiar carrito, notas y mesa
-    carrito = [];
-    document.getElementById("order-notes").value = "";
-    mesaSeleccionada = "";
-    document.querySelectorAll(".mesa-btn").forEach(b => b.classList.remove("active"));
-    document.getElementById("mesa-seleccionada").value = "";
-
-    guardarCarrito();
-    renderCarrito();
-    renderHistorial();
-    alert(`Pedido para Mesa ${nuevoPedido.mesa} confirmado ✅`);
+    // Enviar a Firebase
+    pedidosRef.push(nuevoPedido)
+        .then(() => {
+            // Limpiar formulario
+            carrito = [];
+            document.getElementById("order-notes").value = "";
+            if (mesaSelect) mesaSelect.value = "";
+            
+            guardarCarrito();
+            renderCarrito();
+            alert(`Pedido para Mesa ${mesaSeleccionada} enviado a cocina ✅`);
+        })
+        .catch((error) => {
+            console.error("Error al enviar pedido:", error);
+            alert("Hubo un error al enviar el pedido. Revisa tu conexión.");
+        });
 });
 
-// Filtrar historial por mesa
+// 6. ESCUCHAR PEDIDOS EN TIEMPO REAL DESDE FIREBASE
+pedidosRef.on("value", (snapshot) => {
+    const data = snapshot.val();
+    if (data) {
+        // Convertir objeto de Firebase a arreglo y ordenar del más reciente al más antiguo
+        pedidos = Object.values(data).reverse();
+    } else {
+        pedidos = [];
+    }
+    renderHistorial();
+});
+
 document.getElementById("filter-mesa").addEventListener("change", () => {
     renderHistorial();
 });
@@ -210,20 +235,19 @@ function renderHistorial() {
     });
 }
 
-// Borrar historial completo
+// 7. BORRAR HISTORIAL EN FIREBASE
 document.getElementById("btn-clear-history").addEventListener("click", () => {
     if (pedidos.length === 0) {
         alert("No hay pedidos para borrar.");
         return;
     }
     if (confirm("¿Seguro que quieres borrar TODOS los pedidos realizados?")) {
-        pedidos = [];
-        localStorage.removeItem("pedidos_agachaditos");
-        renderHistorial();
+        pedidosRef.remove()
+            .then(() => alert("Historial borrado en todos los dispositivos 🗑️"))
+            .catch((error) => alert("Error al borrar el historial."));
     }
 });
 
-// Inicializar
+// 8. INICIALIZAR
 renderMenu();
 renderCarrito();
-renderHistorial();
