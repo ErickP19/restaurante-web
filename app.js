@@ -1,4 +1,3 @@
-// 1. CONFIGURACIÓN DE FIREBASE
 const firebaseConfig = {
     apiKey: "AIzaSyCVbunpzY1EheHb26FQ5eBuk4t7IsWEhk",
     authDomain: "agachaditos-sabor.firebaseapp.com",
@@ -17,16 +16,12 @@ try {
         firebase.initializeApp(firebaseConfig);
         db = firebase.database();
         pedidosRef = db.ref("pedidos");
-    } else {
-        console.warn("Firebase no cargó. Revisa los scripts en index.html");
     }
 } catch (e) {
-    console.error("Error iniciando Firebase:", e);
+    console.error("Error Firebase:", e);
 }
 
-// 2. MENÚ REAL DEL RESTAURANTE
 const MENU = [
-    // PLATOS FUERTES
     { id: 1, nombre: "Seco de Pollo Normal", precio: 3.00, categoria: "Platos Fuertes" },
     { id: 2, nombre: "Seco de Pollo Runa", precio: 3.50, categoria: "Platos Fuertes" },
     { id: 3, nombre: "Seco de Carne", precio: 3.00, categoria: "Platos Fuertes" },
@@ -37,8 +32,6 @@ const MENU = [
     { id: 8, nombre: "Pollo con Champiñones", precio: 3.00, categoria: "Platos Fuertes" },
     { id: 9, nombre: "Cuy", precio: 3.50, categoria: "Platos Fuertes" },
     { id: 10, nombre: "Tallarín con Carne", precio: 3.00, categoria: "Platos Fuertes" },
-    
-    // BEBIDAS
     { id: 11, nombre: "Jugo de Naranja", precio: 0.50, categoria: "Bebidas" },
     { id: 12, nombre: "Jugo de Mora", precio: 0.50, categoria: "Bebidas" },
     { id: 13, nombre: "Jugo de Tamarindo", precio: 0.50, categoria: "Bebidas" },
@@ -50,11 +43,25 @@ const MENU = [
 let carrito = JSON.parse(localStorage.getItem("carrito_agachaditos")) || [];
 let pedidos = [];
 
-// 3. RENDERIZAR MENÚ (SIEMPRE PRIMERO)
+// ================= CAMBIO DE VISTA =================
+document.getElementById("btn-vista-mesero").addEventListener("click", () => {
+    document.getElementById("vista-mesero").style.display = "block";
+    document.getElementById("vista-cocina").style.display = "none";
+    document.getElementById("btn-vista-mesero").classList.add("activo");
+    document.getElementById("btn-vista-cocina").classList.remove("activo");
+});
+
+document.getElementById("btn-vista-cocina").addEventListener("click", () => {
+    document.getElementById("vista-mesero").style.display = "none";
+    document.getElementById("vista-cocina").style.display = "block";
+    document.getElementById("btn-vista-cocina").classList.add("activo");
+    document.getElementById("btn-vista-mesero").classList.remove("activo");
+});
+
+// ================= MENÚ =================
 function renderMenu() {
     const container = document.getElementById("menu-container");
     container.innerHTML = "";
-
     const categorias = [...new Set(MENU.map(p => p.categoria))];
 
     categorias.forEach(cat => {
@@ -69,10 +76,8 @@ function renderMenu() {
         MENU.filter(p => p.categoria === cat).forEach(plato => {
             const div = document.createElement("div");
             div.className = "dish";
-            
             const precioTexto = plato.gratis ? "GRATIS" : `$${plato.precio.toFixed(2)}`;
             const badge = plato.gratis ? `<span class="badge-gratis">Cortesía</span>` : "";
-
             div.innerHTML = `
                 <div>
                     <h3>${plato.nombre}</h3>
@@ -86,11 +91,10 @@ function renderMenu() {
     });
 }
 
-// 4. CARRITO
+// ================= CARRITO =================
 function agregarAlCarrito(id) {
     const plato = MENU.find(p => p.id === id);
     const existente = carrito.find(item => item.id === id);
-
     if (existente) {
         existente.cantidad++;
     } else {
@@ -139,7 +143,7 @@ document.getElementById("btn-clear-cart").addEventListener("click", () => {
     }
 });
 
-// 5. CONFIRMAR PEDIDO
+// ================= CONFIRMAR PEDIDO =================
 document.getElementById("btn-checkout").addEventListener("click", () => {
     if (carrito.length === 0) {
         alert("El carrito está vacío.");
@@ -156,17 +160,18 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
 
     const notasInput = document.getElementById("order-notes").value.trim();
     const total = carrito.reduce((sum, i) => sum + i.precio * i.cantidad, 0);
-    
+
     const nuevoPedido = {
         fecha: new Date().toLocaleString(),
         mesa: mesaSeleccionada,
         items: [...carrito],
         notas: notasInput,
-        total
+        total,
+        estado: "pendiente" // <-- Nuevo campo para la cocina
     };
 
     if (!pedidosRef) {
-        alert("Firebase no está conectado. Revisa la consola (F12).");
+        alert("Firebase no está conectado.");
         return;
     }
 
@@ -175,28 +180,36 @@ document.getElementById("btn-checkout").addEventListener("click", () => {
             carrito = [];
             document.getElementById("order-notes").value = "";
             if (mesaSelect) mesaSelect.value = "";
-            
             guardarCarrito();
             renderCarrito();
             alert(`Pedido para Mesa ${mesaSeleccionada} enviado a cocina ✅`);
         })
         .catch((error) => {
-            console.error("Error al enviar pedido:", error);
-            alert("Error al enviar a Firebase: " + error.message);
+            console.error("Error:", error);
+            alert("Error al enviar pedido.");
         });
 });
 
-// 6. ESCUCHAR PEDIDOS EN TIEMPO REAL
+// ================= ESCUCHAR FIREBASE =================
 if (pedidosRef) {
     pedidosRef.on("value", (snapshot) => {
         const data = snapshot.val();
-        pedidos = data ? Object.values(data).reverse() : [];
+        if (data) {
+            // Guardamos también la clave de Firebase para poder actualizar el estado
+            pedidos = Object.entries(data)
+                .map(([key, value]) => ({ idFirebase: key, ...value }))
+                .reverse();
+        } else {
+            pedidos = [];
+        }
         renderHistorial();
+        renderCocina();
     });
 } else {
     renderHistorial();
 }
 
+// ================= HISTORIAL MESERO =================
 document.getElementById("filter-mesa").addEventListener("change", () => {
     renderHistorial();
 });
@@ -223,21 +236,14 @@ function renderHistorial() {
     pedidosFiltrados.forEach((pedido, index) => {
         const div = document.createElement("div");
         div.className = "order-item";
-        const detalle = pedido.items
-            .map(i => `${i.cantidad}x ${i.nombre}`)
-            .join(", ");
-
-        const notasHtml = pedido.notas 
-            ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>` 
-            : "";
-
-        const mesaHtml = pedido.mesa 
-            ? `<span class="mesa-badge">Mesa ${pedido.mesa}</span>` 
-            : "";
+        const detalle = pedido.items.map(i => `${i.cantidad}x ${i.nombre}`).join(", ");
+        const notasHtml = pedido.notas ? `<div class="order-notes">📝 <strong>Nota:</strong> ${pedido.notas}</div>` : "";
+        const mesaHtml = pedido.mesa ? `<span class="mesa-badge">Mesa ${pedido.mesa}</span>` : "";
+        const estadoHtml = pedido.estado === "listo" ? `<span class="mesa-badge" style="background:#27ae60;">✅ Listo</span>` : `<span class="mesa-badge" style="background:#e67e22;">⏳ Pendiente</span>`;
 
         div.innerHTML = `
             <strong>Pedido #${pedidosFiltrados.length - index}</strong> - <small>${pedido.fecha}</small>
-            ${mesaHtml}
+            ${mesaHtml} ${estadoHtml}
             <p>${detalle}</p>
             ${notasHtml}
             <strong>Total: $${pedido.total.toFixed(2)}</strong>
@@ -246,23 +252,66 @@ function renderHistorial() {
     });
 }
 
-// 7. BORRAR HISTORIAL
+// ================= VISTA COCINA =================
+function renderCocina() {
+    const container = document.getElementById("cocina-container");
+    if (!container) return;
+    container.innerHTML = "";
+
+    // Solo mostramos los que están en estado "pendiente"
+    const pendientes = pedidos.filter(p => p.estado !== "listo");
+
+    if (pendientes.length === 0) {
+        container.innerHTML = "<p>👌 No hay pedidos pendientes en cocina.</p>";
+        return;
+    }
+
+    pendientes.forEach(pedido => {
+        const div = document.createElement("div");
+        div.className = "cocina-card";
+
+        const listaItems = pedido.items
+            .map(i => `<li>${i.cantidad}x ${i.nombre}</li>`)
+            .join("");
+
+        const notaHtml = pedido.notas
+            ? `<div class="cocina-nota">📝 <strong>Nota:</strong> ${pedido.notas}</div>`
+            : "";
+
+        div.innerHTML = `
+            <div>
+                <h3>🍽️ Mesa ${pedido.mesa}</h3>
+                <div class="hora">${pedido.fecha}</div>
+                <ul>${listaItems}</ul>
+                ${notaHtml}
+            </div>
+            <button class="btn-listo" onclick="marcarComoListo('${pedido.idFirebase}')">✅ Pedido Listo</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// ================= MARCAR PEDIDO COMO LISTO =================
+function marcarComoListo(idFirebase) {
+    if (!pedidosRef) return;
+    pedidosRef.child(idFirebase).update({ estado: "listo" })
+        .catch(err => alert("Error al actualizar estado"));
+}
+
+// ================= BORRAR HISTORIAL =================
 document.getElementById("btn-clear-history").addEventListener("click", () => {
     if (pedidos.length === 0) {
         alert("No hay pedidos para borrar.");
         return;
     }
     if (confirm("¿Seguro que quieres borrar TODOS los pedidos realizados?")) {
-        if (!pedidosRef) {
-            alert("Firebase no está conectado.");
-            return;
-        }
+        if (!pedidosRef) return;
         pedidosRef.remove()
             .then(() => alert("Historial borrado en todos los dispositivos 🗑️"))
-            .catch(() => alert("Error al borrar el historial."));
+            .catch(() => alert("Error al borrar."));
     }
 });
 
-// 8. INICIALIZAR SIEMPRE MENÚ Y CARRITO
+// ================= INICIALIZAR =================
 renderMenu();
 renderCarrito();

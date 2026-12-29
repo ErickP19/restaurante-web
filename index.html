@@ -14,25 +14,68 @@
             <h1>Los Agachaditos del Sabor</h1>
             <p>Street Food - Comida casera al momento</p>
             <p class="contacto">📞 0988361212 - 0999964328</p>
+            
+            <!-- BOTÓN PARA CAMBIAR ENTRE VISTAS -->
+            <div class="vista-botones">
+                <button id="btn-vista-mesero" class="btn-vista activo">🍽️ Mesero</button>
+                <button id="btn-vista-cocina" class="btn-vista">👨‍🍳 Cocina</button>
+            </div>
         </div>
     </header>
 
-    <main class="contenedor">
-        <!-- MENÚ -->
-        <section class="menu-section">
-            <h2>📖 Nuestro Menú</h2>
-            <div id="menu-container" class="menu-grid"></div>
-        </section>
+    <!-- ================= VISTA MESERO ================= -->
+    <div id="vista-mesero">
+        <main class="contenedor">
+            <!-- MENÚ -->
+            <section class="menu-section">
+                <h2>📖 Nuestro Menú</h2>
+                <div id="menu-container" class="menu-grid"></div>
+            </section>
 
-        <!-- CARRITO -->
-        <aside class="cart-section">
-            <h2>🛒 Tu Pedido</h2>
-            
-            <!-- SELECTOR DE MESA (lista desplegable para que no falle) -->
-            <div class="mesa-box">
-                <label for="mesa-seleccionada">🍽️ ¿Para qué mesa es?</label>
-                <select id="mesa-seleccionada">
-                    <option value="">-- Selecciona una mesa --</option>
+            <!-- CARRITO -->
+            <aside class="cart-section">
+                <h2>🛒 Tu Pedido</h2>
+                
+                <div class="mesa-box">
+                    <label for="mesa-seleccionada">🍽️ ¿Para qué mesa es?</label>
+                    <select id="mesa-seleccionada">
+                        <option value="">-- Selecciona una mesa --</option>
+                        <option value="1">Mesa 1</option>
+                        <option value="2">Mesa 2</option>
+                        <option value="3">Mesa 3</option>
+                        <option value="4">Mesa 4</option>
+                        <option value="5">Mesa 5</option>
+                        <option value="6">Mesa 6</option>
+                    </select>
+                </div>
+
+                <ul id="cart-list" class="cart-list"></ul>
+                
+                <div class="notes-box">
+                    <label for="order-notes">📝 Notas para la cocina (opcional):</label>
+                    <textarea id="order-notes" rows="2" placeholder="Ej: sin arroz, presa de ala..."></textarea>
+                </div>
+
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00</span>
+                </div>
+                <button id="btn-clear-cart" class="btn-secondary">Vaciar carrito</button>
+                <button id="btn-checkout" class="btn-primary">Confirmar pedido</button>
+            </aside>
+        </main>
+
+        <!-- HISTORIAL DEL MESERO (FILTRABLE) -->
+        <section class="history-section">
+            <div class="history-header">
+                <h2>📋 Pedidos realizados</h2>
+                <button id="btn-clear-history" class="btn-danger-small">🗑️ Borrar todos</button>
+            </div>
+
+            <div class="filter-box">
+                <label for="filter-mesa">Filtrar por mesa:</label>
+                <select id="filter-mesa">
+                    <option value="todas">Todas las mesas</option>
                     <option value="1">Mesa 1</option>
                     <option value="2">Mesa 2</option>
                     <option value="3">Mesa 3</option>
@@ -42,48 +85,19 @@
                 </select>
             </div>
 
-            <ul id="cart-list" class="cart-list"></ul>
-            
-            <!-- CAJA DE NOTAS / COMENTARIOS -->
-            <div class="notes-box">
-                <label for="order-notes">📝 Notas para la cocina (opcional):</label>
-                <textarea id="order-notes" rows="2" placeholder="Ej: sin arroz, presa de ala, sin cebolla..."></textarea>
-            </div>
+            <div id="history-container"></div>
+        </section>
+    </div>
 
-            <div class="cart-total">
-                <span>Total:</span>
-                <span id="cart-total">$0.00</span>
-            </div>
-            <button id="btn-clear-cart" class="btn-secondary">Vaciar carrito</button>
-            <button id="btn-checkout" class="btn-primary">Confirmar pedido</button>
-        </aside>
-    </main>
+    <!-- ================= VISTA COCINA ================= -->
+    <div id="vista-cocina" style="display: none;">
+        <section class="cocina-section">
+            <h2>👨‍🍳 Pedidos en Cocina (Pendientes)</h2>
+            <div id="cocina-container" class="cocina-grid"></div>
+        </section>
+    </div>
 
-    <!-- HISTORIAL -->
-    <section class="history-section">
-        <div class="history-header">
-            <h2>📋 Pedidos realizados</h2>
-            <button id="btn-clear-history" class="btn-danger-small">🗑️ Borrar todos</button>
-        </div>
-
-        <!-- FILTRO POR MESA -->
-        <div class="filter-box">
-            <label for="filter-mesa">Filtrar por mesa:</label>
-            <select id="filter-mesa">
-                <option value="todas">Todas las mesas</option>
-                <option value="1">Mesa 1</option>
-                <option value="2">Mesa 2</option>
-                <option value="3">Mesa 3</option>
-                <option value="4">Mesa 4</option>
-                <option value="5">Mesa 5</option>
-                <option value="6">Mesa 6</option>
-            </select>
-        </div>
-
-        <div id="history-container"></div>
-    </section>
-
-    <!-- SDK DE FIREBASE (COMPAT) ANTES DE app.js -->
+    <!-- SDK DE FIREBASE -->
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-database-compat.js"></script>
     <script src="app.js"></script>

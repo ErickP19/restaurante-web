@@ -16,27 +16,49 @@ body {
     background: linear-gradient(135deg, #6d4c41, #c0392b);
     color: white;
     text-align: center;
-    padding: 30px 20px;
+    padding: 25px 20px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
 .logo {
-    width: 140px;
+    width: 110px;
     height: auto;
     background: white;
     border-radius: 50%;
-    padding: 8px;
-    margin-bottom: 12px;
+    padding: 6px;
+    margin-bottom: 10px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.2);
 }
 
-@media (max-width: 600px) {
-    .logo { width: 110px; }
+.hero h1 { font-size: 1.8rem; margin-bottom: 4px; }
+.hero p { font-size: 0.95rem; opacity: 0.95; }
+.hero .contacto { font-size: 0.85rem; margin-top: 4px; font-weight: bold; color: #ffd54f; }
+
+/* BOTONES DE VISTA */
+.vista-botones {
+    margin-top: 15px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
 }
 
-.hero h1 { font-size: 2rem; margin-bottom: 6px; }
-.hero p { font-size: 1rem; opacity: 0.95; }
-.hero .contacto { font-size: 0.9rem; margin-top: 6px; font-weight: bold; color: #ffd54f; }
+.btn-vista {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 2px solid white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-vista:hover { background: rgba(255,255,255,0.35); }
+.btn-vista.activo {
+    background: white;
+    color: #c0392b;
+}
 
 /* CONTENEDOR PRINCIPAL */
 .contenedor {
@@ -44,7 +66,7 @@ body {
     grid-template-columns: 2.2fr 1fr;
     gap: 25px;
     max-width: 1200px;
-    margin: 30px auto;
+    margin: 25px auto;
     padding: 0 20px;
 }
 
@@ -55,13 +77,13 @@ body {
 section, aside {
     background: white;
     border-radius: 16px;
-    padding: 25px;
+    padding: 22px;
     box-shadow: 0 4px 18px rgba(0,0,0,0.07);
 }
 
 h2 {
     color: #c0392b;
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     margin-bottom: 15px;
     border-bottom: 2px solid #f0f0f0;
     padding-bottom: 10px;
@@ -70,15 +92,15 @@ h2 {
 /* GRID DEL MENÚ */
 .menu-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 18px;
 }
 
 .dish {
     background: #fff;
     border: 1px solid #eaeaea;
     border-radius: 12px;
-    padding: 18px;
+    padding: 16px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -90,18 +112,18 @@ h2 {
     box-shadow: 0 8px 20px rgba(0,0,0,0.1);
 }
 
-.dish h3 { font-size: 1.05rem; margin-bottom: 6px; color: #2c3e50; min-height: 44px; }
-.dish .price { color: #e67e22; font-weight: bold; font-size: 1.15rem; margin-bottom: 12px; }
+.dish h3 { font-size: 1rem; margin-bottom: 6px; color: #2c3e50; min-height: 40px; }
+.dish .price { color: #e67e22; font-weight: bold; font-size: 1.1rem; margin-bottom: 10px; }
 
 .badge-gratis {
     background: #27ae60;
     color: white;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     padding: 2px 8px;
     border-radius: 20px;
     font-weight: bold;
     display: inline-block;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 /* BOTONES */
@@ -121,7 +143,6 @@ button {
     width: 100%;
     margin-top: 10px;
 }
-
 .btn-primary:hover { background: #e74c3c; }
 
 .btn-secondary {
@@ -130,7 +151,6 @@ button {
     width: 100%;
     margin-top: 8px;
 }
-
 .btn-secondary:hover { background: #bdc3c7; }
 
 /* SELECTOR DE MESA */
@@ -254,10 +274,8 @@ button {
     font-size: 0.85rem;
     width: auto;
 }
-
 .btn-danger-small:hover { background: #c0392b; }
 
-/* FILTRO POR MESA */
 .filter-box {
     margin-bottom: 15px;
     display: flex;
@@ -310,4 +328,78 @@ button {
     font-size: 0.9rem;
     color: #7f6000;
     border-radius: 4px;
+}
+
+/* ================= VISTA COCINA ================= */
+.cocina-section {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 25px;
+}
+
+.cocina-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.cocina-card {
+    background: #fff;
+    border: 3px solid #e67e22;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.cocina-card h3 {
+    font-size: 1.4rem;
+    color: #c0392b;
+    margin-bottom: 8px;
+}
+
+.cocina-card .hora {
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 12px;
+}
+
+.cocina-card ul {
+    list-style: none;
+    margin: 10px 0;
+    border-top: 1px dashed #ddd;
+    border-bottom: 1px dashed #ddd;
+    padding: 10px 0;
+}
+
+.cocina-card li {
+    font-size: 1.1rem;
+    padding: 4px 0;
+    font-weight: 600;
+}
+
+.cocina-card .cocina-nota {
+    background: #fff8e1;
+    border-left: 4px solid #f39c12;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    color: #7f6000;
+    margin-top: 10px;
+    border-radius: 4px;
+}
+
+.cocina-card .btn-listo {
+    background: #27ae60;
+    color: white;
+    font-size: 1rem;
+    padding: 12px;
+    margin-top: 15px;
+    width: 100%;
+    border-radius: 8px;
+}
+
+.cocina-card .btn-listo:hover {
+    background: #2ecc71;
 }
